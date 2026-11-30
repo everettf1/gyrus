@@ -1,0 +1,43 @@
+name: Nightly check (backup)
+
+# The local sync job commits every night at 11 PM Pacific when the PC is on. This job is the backup for nights the
+# PC is off or asleep: shortly before midnight Pacific it looks for any commit made that Pacific day, and only if there
+# is none it runs the nightly data check in the cloud and commits the report.
+
+on:
+  schedule:
+    - cron: '40 7 * * *'   # 07:40 UTC = 11:40 PM PST (12:40 AM PDT in summer)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pick the Pacific day and check for a commit on it
+        id: day
+        run: |
+          # Count back 2 hours so a run that GitHub delays past midnight still covers the right day.
+          DAY=$(TZ=America/Los_Angeles date -d '2 hours ago' +%F)
+          echo "day=$DAY" >> "$GITHUB_OUTPUT"
+          N=$(TZ=America/Los_Angeles git log --date=format-local:%F --format='%ad' | grep -c "^$DAY$" || true)
+          echo "commits on $DAY: $N"
+          echo "count=$N" >> "$GITHUB_OUTPUT"
+      - name: Run the check and commit the report
+        if: steps.day.outputs.count == '0'
+        run: |
+          SUBJECT=$(python tools/nightly_report.py --day "${{ steps.day.outputs.day }}" --source "GitHub Actions (the PC was off)" | tail -n 1)
+          git config user.name "Everett Freeman"
+          git config user.email "305605240+everettf1@users.noreply.github.com"
+          git add reports
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "$SUBJECT"
+          git push
