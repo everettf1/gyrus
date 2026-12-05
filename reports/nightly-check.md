@@ -1,7 +1,8 @@
-# Nightly check, 2026-12-04
+# Nightly check, 2026-12-05
 
-Run every night by the sync job against the working project: every DOI is looked up at doi.org, and the region
+Run every night against the project data: every DOI is looked up at doi.org, and the region
 data, evidence fields, figure files, tours and receptor maps are checked (`tools/qa_data.py --doi`).
+This run: GitHub Actions (the PC was off).
 
 | Item | Result |
 |---|---|
@@ -14,7 +15,7 @@ data, evidence fields, figure files, tours and receptor maps are checked (`tools
 | DOIs not found | 0 |
 | DOIs that could not be checked tonight | 0 |
 | Other data findings | 7 |
-| Run time | 1.5 min |
+| Run time | 1.2 min |
 
 ## Findings
 - **evidence: claim over 110 chars** (2): default_mode_network.ev2 (114); superior_longitudinal_fasciculus.ev4 (111)
