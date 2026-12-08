@@ -1,7 +1,8 @@
-# Nightly check, 2026-12-07
+# Nightly check, 2026-12-08
 
-Run every night by the sync job against the working project: every DOI is looked up at doi.org, and the region
+Run every night against the project data: every DOI is looked up at doi.org, and the region
 data, evidence fields, figure files, tours and receptor maps are checked (`tools/qa_data.py --doi`).
+This run: GitHub Actions (the PC was off).
 
 | Item | Result |
 |---|---|
