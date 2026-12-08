@@ -1,0 +1,37 @@
+name: Publish site
+
+# Publishes the built atlas in dist/ to GitHub Pages (https://everettf1.github.io/gyrus/) whenever main changes,
+# so the hosted copy follows every sync. The page needs no backend; live head-to-head mode only works inside Claude
+# and hides itself elsewhere.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dist/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
