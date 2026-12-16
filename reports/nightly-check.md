@@ -1,4 +1,4 @@
-# Nightly check, 2026-12-15
+# Nightly check, 2026-12-16
 
 Run every night against the project data: every DOI is looked up at doi.org, and the region
 data, evidence fields, figure files, tours and receptor maps are checked (`tools/qa_data.py --doi`).
